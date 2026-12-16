@@ -19,7 +19,11 @@ jobs:
         java-version: '21'
         
     - name: Build jar
-      run: ./mvnw clean mvn package -DskipTests
+      run: |
+        chmod +X ./mvnw
+        ./mvnw clean mvn package -DskipTests
+        
+        
         
     - name: Login to Docker Hub
       uses: docker/login-actions@v3
