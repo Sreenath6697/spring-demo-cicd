@@ -3,8 +3,6 @@ name: Docker Build -> Push ->Deploy
 on:
   push:
     branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
 
 jobs:
   build-and-deploy:
@@ -12,7 +10,7 @@ jobs:
 
     steps:
     - name: Checkout code
-      run: docker build . --file Dockerfile --tag my-image-name:$(date +%s)
+      uses: actions/checkout@v4
       
     - name: Setup Java
       uses: actions/setup-java@v5
@@ -24,7 +22,10 @@ jobs:
       run: ./mvnw clean mvn package -DskipTests
         
     - name: Login to Docker Hub
-      run: docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
+      uses: docker/login-actions@v3
+      with:
+        username: ${{ vars.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKERHUB_TOKEN }}
 
     - name: Build Docker Image
       run: docker build -t ${{ secrets.DOCKER_USERNAME }}/spring-boot-ci-demo:latest
